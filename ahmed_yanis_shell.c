@@ -292,6 +292,10 @@ int main(void) {
     char *argv[MAX_ARGS];
 
     while (1) {
+        // Récupérer les processus lancés en arrière-plan qui sont terminés
+        while (waitpid(-1, NULL, WNOHANG) > 0)
+            ;
+
         // Affichage du shell
         printf("Ahmed&Yanis_Shell> ");
         fflush(stdout);
@@ -318,6 +322,10 @@ int main(void) {
 
         // Découper la commande en tokens et stocker les tokens dans argv
         decouper_commande(commande, argv);
+
+        // Ligne composée uniquement d'espaces : rien à exécuter
+        if (argv[0] == NULL)
+            continue;
 
         // Gestion des commandes internes ("cd")
         if (strcmp(argv[0], "cd") == 0) {
@@ -363,6 +371,8 @@ int main(void) {
         if (nb_tokens > 0 && strcmp(argv[nb_tokens - 1], "&") == 0) {
             background = 1;
             argv[nb_tokens - 1] = NULL; // Retirer le token "&"
+            if (argv[0] == NULL)
+                continue;
         }
 
         // Exécuter la commande :
